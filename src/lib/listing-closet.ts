@@ -24,18 +24,23 @@ export async function loadListingClosetState(
     return { closetMatch: null, closetChecked: false };
   }
 
-  const [accounts, closetItems, listings] = await Promise.all([
-    listMarketplaceAccounts(userId),
-    listMarketplaceClosetItems(userId),
-    listListingMatchRows(userId),
-  ]);
-  const matches = matchListingsToClosetItems(listings, closetItems);
-  return listingClosetState(
-    listingId,
-    platform,
-    matches,
-    checkedPlatformsFromAccounts(accounts)
-  );
+  try {
+    const [accounts, closetItems, listings] = await Promise.all([
+      listMarketplaceAccounts(userId),
+      listMarketplaceClosetItems(userId),
+      listListingMatchRows(userId),
+    ]);
+    const matches = matchListingsToClosetItems(listings, closetItems);
+    return listingClosetState(
+      listingId,
+      platform,
+      matches,
+      checkedPlatformsFromAccounts(accounts)
+    );
+  } catch (err) {
+    console.error("loadListingClosetState failed:", err);
+    return { closetMatch: null, closetChecked: false };
+  }
 }
 
 /** Persist Posted for drafts that match this store's closet. Never un-posts. */

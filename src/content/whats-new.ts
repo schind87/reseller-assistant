@@ -33,7 +33,7 @@ export const WHATS_NEW: WhatsNewItem[] = [
     title: "Poshmark New listing connects your draft",
     helper: true,
     body:
-      "When you open New listing on Poshmark, the Chrome helper connects an open Poshmark draft from Reseller Assistant. If you are signed out or have no draft, it opens a new listing there — after sign-in you land on that listing.",
+      "When you open New listing on Poshmark, the Chrome helper connects an open Poshmark draft from Reseller Assistant. If you are signed out or have no draft, it shows New Poshmark listing only — fill steps stay hidden until a listing is connected. After sign-in you land on that listing.",
   },
   {
     id: "companion-photos-done-and-tags",

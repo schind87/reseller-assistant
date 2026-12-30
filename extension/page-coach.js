@@ -149,6 +149,11 @@
         transition: width 0.2s ease;
       }
       .actions { display: grid; gap: 8px; }
+      .actions[hidden],
+      .preview[hidden],
+      .bar[hidden] {
+        display: none !important;
+      }
       .btn {
         border: 0;
         border-radius: 12px;
@@ -240,6 +245,7 @@
 
   const ui = {
     progress: shadow.getElementById("progress"),
+    bar: shadow.querySelector(".bar"),
     stepLabel: shadow.getElementById("step-label"),
     title: shadow.getElementById("title"),
     help: shadow.getElementById("help"),
@@ -289,6 +295,7 @@
       ui.help.textContent = "Connecting…";
       ui.preview.textContent = "";
       ui.preview.hidden = true;
+      if (ui.bar) ui.bar.hidden = true;
       ui.doStep.textContent = "Fill this field";
       ui.status.textContent = "";
       ui.coachActions.hidden = true;
@@ -312,6 +319,7 @@
         "Start a new listing in Reseller Assistant. After you sign in, you will land on that listing.";
       ui.preview.textContent = "";
       ui.preview.hidden = true;
+      if (ui.bar) ui.bar.hidden = true;
       ui.progress.style.width = "0%";
       ui.status.textContent = "";
       ui.status.className = "status";
@@ -323,6 +331,7 @@
 
     ui.coachActions.hidden = false;
     ui.connectActions.hidden = true;
+    if (ui.bar) ui.bar.hidden = false;
 
     const steps = state.steps || RA_COACH_STEPS || [];
     const index = state.stepIndex || 0;
