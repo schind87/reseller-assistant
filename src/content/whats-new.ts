@@ -20,6 +20,43 @@ export type WhatsNewItem = {
  */
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "poshmark-fill-overlay-progress",
+    date: "2026-12-30",
+    title: "Poshmark fill is easier to follow",
+    helper: true,
+    body:
+      "When the Chrome helper adds listing information on Poshmark, a dim overlay and progress bar show it is still working. Field outlines are thicker. All three style tags are entered, including Enter on the last one. When it finishes, the page stays at the other fields — not scrolled to the bottom.",
+  },
+  {
+    id: "poshmark-new-listing-helper-match",
+    date: "2026-12-30",
+    title: "Poshmark New listing connects your draft",
+    helper: true,
+    body:
+      "When you open New listing on Poshmark, the Chrome helper connects an open Poshmark draft from Reseller Assistant. If you are signed out or have no draft, it opens a new listing there — after sign-in you land on that listing.",
+  },
+  {
+    id: "companion-photos-done-and-tags",
+    date: "2026-12-30",
+    title: "Phone Companion: close the phone when photos are done",
+    body:
+      "When photos are complete, you can close the phone browser and keep going on the listing draft on your computer. Identification tag photos stay off the listing — shoppers will not see them. AI reads those tags to fill listing fields.",
+  },
+  {
+    id: "pin-after-sign-out",
+    date: "2026-12-30",
+    title: "PIN is there the next time you sign in",
+    body:
+      "After you save a PIN on Profile, the next sign-in offers PIN and an email code.",
+  },
+  {
+    id: "listing-delete-list-refresh",
+    date: "2026-12-30",
+    title: "Deleted listings leave All listings right away",
+    body:
+      "After you delete a listing, it is gone from All listings immediately.",
+  },
+  {
     id: "helper-store-check-listings-poshmark",
     date: "2026-09-19",
     title: "Chrome helper Store update for Check listings",

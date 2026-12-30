@@ -19,6 +19,8 @@ const FIELD_KEYWORDS = {
 
 const HIGHLIGHT_STYLE_ID = "reseller-assistant-highlight-style";
 const HELPER_STYLE_ID = "reseller-assistant-helper-style";
+const FIELD_OVERLAY_ID = "ra-field-overlay";
+const FILL_PROGRESS_ID = "ra-fill-progress";
 
 function ensureHighlightStyle() {
   if (document.getElementById(HIGHLIGHT_STYLE_ID)) return;
@@ -26,9 +28,77 @@ function ensureHighlightStyle() {
   style.id = HIGHLIGHT_STYLE_ID;
   style.textContent = `
     .ra-highlight-target {
-      outline: 3px solid #1F5C4A !important;
+      outline: 6px solid #1F5C4A !important;
       outline-offset: 3px !important;
-      box-shadow: 0 0 0 6px rgba(31, 92, 74, 0.25) !important;
+      box-shadow: 0 0 0 8px rgba(31, 92, 74, 0.28) !important;
+    }
+    #ra-field-overlay {
+      position: fixed;
+      z-index: 2147483645;
+      box-sizing: border-box;
+      border: 6px solid #1f5c4a;
+      border-radius: 10px;
+      box-shadow: 0 0 0 4px rgba(31, 92, 74, 0.35);
+      pointer-events: none;
+    }
+    #ra-fill-progress {
+      position: fixed;
+      z-index: 2147483644;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      right: var(--ra-sidebar-width, 340px);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 18vh 24px 24px;
+      background: rgba(42, 42, 40, 0.48);
+      overscroll-behavior: contain;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+    #ra-fill-progress[hidden] { display: none !important; }
+    .ra-fill-progress-card {
+      width: min(28rem, 100%);
+      background: #f7f4ef;
+      color: #2a2a28;
+      border: 2px solid #1f5c4a;
+      border-radius: 16px;
+      padding: 18px 20px 16px;
+    }
+    .ra-fill-progress-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #1f5c4a;
+      text-wrap: pretty;
+    }
+    .ra-fill-progress-step {
+      margin: 8px 0 14px;
+      font-size: 15px;
+      color: #2a2a28;
+      overflow-wrap: anywhere;
+    }
+    .ra-fill-progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #d4cfc6;
+      overflow: hidden;
+    }
+    .ra-fill-progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: #1f5c4a;
+      transition: width 160ms ease-out;
+    }
+    .ra-fill-progress-count {
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: #5c5a55;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ra-fill-progress-bar { transition: none; }
     }
   `;
   document.documentElement.appendChild(style);
@@ -118,7 +188,9 @@ function isOurUi(node) {
   if (!node || typeof node.closest !== "function") return false;
   return Boolean(
     node.closest("#reseller-assistant-page-coach") ||
-      node.closest(".ra-field-helper")
+      node.closest(".ra-field-helper") ||
+      node.closest("#ra-fill-progress") ||
+      node.closest("#ra-field-overlay")
   );
 }
 
@@ -428,12 +500,19 @@ function waitFor(predicate, timeoutMs = 1600, intervalMs = 50) {
   });
 }
 
+function isFillProgressActive() {
+  const root = document.getElementById(FILL_PROGRESS_ID);
+  return Boolean(root && !root.hidden);
+}
+
 function clickElement(el) {
   if (!(el instanceof HTMLElement)) return false;
-  try {
-    el.scrollIntoView({ block: "center", inline: "nearest" });
-  } catch {
-    /* ignore */
+  if (!isFillProgressActive()) {
+    try {
+      el.scrollIntoView({ block: "center", inline: "nearest" });
+    } catch {
+      /* ignore */
+    }
   }
   el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
   el.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
@@ -441,6 +520,23 @@ function clickElement(el) {
   el.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
   el.click();
   return true;
+}
+
+function pressEnter(el) {
+  if (!(el instanceof HTMLElement)) return;
+  el.focus();
+  const init = {
+    bubbles: true,
+    cancelable: true,
+    composed: true,
+    key: "Enter",
+    code: "Enter",
+    keyCode: 13,
+    which: 13,
+  };
+  el.dispatchEvent(new KeyboardEvent("keydown", init));
+  el.dispatchEvent(new KeyboardEvent("keypress", init));
+  el.dispatchEvent(new KeyboardEvent("keyup", init));
 }
 
 function formatFillValue(fieldKey, value) {
@@ -549,10 +645,45 @@ function fillByClickingOption(value) {
   return true;
 }
 
+let overlayTarget = null;
+
+function clearFieldOverlay() {
+  overlayTarget = null;
+  document.getElementById(FIELD_OVERLAY_ID)?.remove();
+}
+
+function positionFieldOverlay() {
+  const box = document.getElementById(FIELD_OVERLAY_ID);
+  if (!box || !overlayTarget || !document.contains(overlayTarget)) {
+    if (box && !overlayTarget) box.remove();
+    return;
+  }
+  const rect = overlayTarget.getBoundingClientRect();
+  const pad = 5;
+  box.style.left = `${Math.max(0, rect.left - pad)}px`;
+  box.style.top = `${Math.max(0, rect.top - pad)}px`;
+  box.style.width = `${Math.max(8, rect.width + pad * 2)}px`;
+  box.style.height = `${Math.max(8, rect.height + pad * 2)}px`;
+}
+
+function drawFieldOverlay(el) {
+  ensureHighlightStyle();
+  overlayTarget = el;
+  let box = document.getElementById(FIELD_OVERLAY_ID);
+  if (!box) {
+    box = document.createElement("div");
+    box.id = FIELD_OVERLAY_ID;
+    box.setAttribute("aria-hidden", "true");
+    document.documentElement.appendChild(box);
+  }
+  positionFieldOverlay();
+}
+
 function clearHighlights() {
   document.querySelectorAll(".ra-highlight-target").forEach((node) => {
     node.classList.remove("ra-highlight-target");
   });
+  clearFieldOverlay();
 }
 
 function isVisuallyOnPage(el) {
@@ -569,12 +700,120 @@ function isVisuallyOnPage(el) {
   return rect.width >= 8 && rect.height >= 8;
 }
 
-function highlightElement(el) {
+function prefersReducedMotion() {
+  return Boolean(
+    window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+  );
+}
+
+function highlightElement(el, opts) {
   ensureHighlightStyle();
-  clearHighlights();
-  if (!isVisuallyOnPage(el)) return;
+  document.querySelectorAll(".ra-highlight-target").forEach((node) => {
+    node.classList.remove("ra-highlight-target");
+  });
+  if (!(el instanceof Element) || !isVisuallyOnPage(el)) {
+    clearFieldOverlay();
+    return;
+  }
   el.classList.add("ra-highlight-target");
-  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  drawFieldOverlay(el);
+  if (opts?.scroll === false) return;
+  el.scrollIntoView({
+    behavior: prefersReducedMotion() ? "auto" : "smooth",
+    block: "center",
+  });
+}
+
+window.addEventListener("scroll", positionFieldOverlay, true);
+window.addEventListener("resize", positionFieldOverlay);
+
+function fillProgressRoot() {
+  ensureHighlightStyle();
+  let root = document.getElementById(FILL_PROGRESS_ID);
+  if (root) return root;
+  root = document.createElement("div");
+  root.id = FILL_PROGRESS_ID;
+  root.hidden = true;
+  root.setAttribute("role", "status");
+  root.setAttribute("aria-live", "polite");
+  root.setAttribute("aria-busy", "false");
+  root.innerHTML = `
+    <div class="ra-fill-progress-card">
+      <p class="ra-fill-progress-title">Adding listing information…</p>
+      <p class="ra-fill-progress-step"></p>
+      <div class="ra-fill-progress-track" aria-hidden="true">
+        <div class="ra-fill-progress-bar"></div>
+      </div>
+      <p class="ra-fill-progress-count"></p>
+    </div>
+  `;
+  document.documentElement.appendChild(root);
+  return root;
+}
+
+function handleFillProgress(payload) {
+  const root = fillProgressRoot();
+  const active = Boolean(payload?.active);
+  if (!active) {
+    root.hidden = true;
+    root.setAttribute("aria-busy", "false");
+    return { ok: true, active: false };
+  }
+
+  const total = Math.max(1, Number(payload?.total) || 1);
+  const current = Math.min(total, Math.max(0, Number(payload?.current) || 0));
+  const label = String(payload?.label || "").trim();
+  const title = root.querySelector(".ra-fill-progress-title");
+  const step = root.querySelector(".ra-fill-progress-step");
+  const bar = root.querySelector(".ra-fill-progress-bar");
+  const count = root.querySelector(".ra-fill-progress-count");
+  if (title) title.textContent = "Adding listing information…";
+  if (step) step.textContent = label || "Working…";
+  if (bar) {
+    bar.style.width = `${Math.round((current / total) * 100)}%`;
+  }
+  if (count) {
+    count.textContent = current
+      ? `${current} of ${total}`
+      : `${total} fields`;
+  }
+  root.hidden = false;
+  root.setAttribute("aria-busy", "true");
+  return { ok: true, active: true };
+}
+
+function poshmarkDetailsAnchor() {
+  return (
+    document.querySelector(
+      ".listing-editor__category-container, .listing-editor__subcategory-container"
+    ) ||
+    document.querySelector(".listing-editor__brand-container") ||
+    poshmarkNamedInput("listingPrice") ||
+    findField("category", null) ||
+    findField("brand", null) ||
+    findField("size", null)
+  );
+}
+
+function handleRestFillViewport() {
+  const reduce = prefersReducedMotion();
+  const anchor = isPoshmarkHost() ? poshmarkDetailsAnchor() : null;
+  if (anchor instanceof HTMLElement) {
+    try {
+      anchor.style.scrollMarginTop = "16px";
+      anchor.scrollIntoView({
+        behavior: reduce ? "auto" : "smooth",
+        block: "start",
+        inline: "nearest",
+      });
+    } catch {
+      /* ignore */
+    }
+    highlightElement(anchor, { scroll: false });
+    return { ok: true, rested: true };
+  }
+  window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  return { ok: true, rested: false };
 }
 
 function findOpenPickerRoots() {
@@ -990,7 +1229,7 @@ function clickPoshmarkStyleTagSuggestion(list, tag) {
   return clickOptionInRoots([list], tag, { exact: true });
 }
 
-async function fillPoshmarkStyleTags(tags) {
+async function fillPoshmarkStyleTags(tags, opts) {
   const unique = [];
   const seen = new Set();
   for (const raw of tags) {
@@ -1011,7 +1250,7 @@ async function fillPoshmarkStyleTags(tags) {
   }
 
   const container = document.querySelector(".listing-editor__tags__container");
-  if (container instanceof HTMLElement) {
+  if (opts?.scroll !== false && container instanceof HTMLElement) {
     try {
       container.scrollIntoView({ block: "center", inline: "nearest" });
     } catch {
@@ -1046,6 +1285,7 @@ async function fillPoshmarkStyleTags(tags) {
     }, 2500);
 
     if (list) clickPoshmarkStyleTagSuggestion(list, tag);
+    pressEnter(input);
     const added = await waitFor(
       () => (selectedPoshmarkStyleTags().includes(normalizeText(tag)) ? true : null),
       1600
@@ -1054,8 +1294,19 @@ async function fillPoshmarkStyleTags(tags) {
     if (added) selected.push(tag);
   }
 
+  pressEnter(input);
+  await sleep(200);
+  for (const tag of unique) {
+    if (
+      selectedPoshmarkStyleTags().includes(normalizeText(tag)) &&
+      !selected.includes(tag)
+    ) {
+      selected.push(tag);
+    }
+  }
+
   if (selected.length) {
-    highlightElement(input);
+    highlightElement(input, { scroll: false });
     return { ok: true, filled: true, tags: selected };
   }
   return {
@@ -1125,7 +1376,7 @@ async function handleFillField(payload) {
     if (!tags.length) {
       return { ok: false, filled: false, error: "Empty value" };
     }
-    return fillPoshmarkStyleTags(tags);
+    return fillPoshmarkStyleTags(tags, { scroll: payload?.scroll !== false });
   }
 
   if (!value) {
@@ -1136,7 +1387,7 @@ async function handleFillField(payload) {
   if (el) {
     const filled = fillElement(el, value);
     if (filled) {
-      highlightElement(el);
+      highlightElement(el, { scroll: payload?.scroll !== false });
       if (isPoshmarkHost() && fieldKey === "price") {
         const original = poshmarkNamedInput("originalPrice");
         await confirmPoshmarkPriceModal(
@@ -1523,6 +1774,10 @@ function handleMessage(message) {
       return { ok: true, pong: true, href: location.href };
     case "fillField":
       return handleFillField(message);
+    case "fillProgress":
+      return handleFillProgress(message);
+    case "restFillViewport":
+      return handleRestFillViewport();
     case "verifyField":
       return handleVerifyField(message);
     case "highlightNext":

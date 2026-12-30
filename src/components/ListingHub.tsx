@@ -937,7 +937,7 @@ export function ListingHub({ listingId, isAdmin = false }: ListingHubProps) {
           typeof json.error === "string" ? json.error : "Could not delete listing"
         );
       }
-      router.replace("/app");
+      window.location.replace("/app");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not delete listing");
       setDeletingListing(false);
@@ -1898,6 +1898,7 @@ export function ListingHub({ listingId, isAdmin = false }: ListingHubProps) {
         <aside className="order-first sticky top-[var(--admin-bar-height)] z-10 flex flex-col gap-3 bg-[var(--background)] py-1 lg:order-none">
           <Link
             href="/app"
+            prefetch={false}
             className="touch-target inline-flex items-center justify-center self-stretch rounded-xl border border-[var(--border)] bg-white px-4 text-base font-semibold text-[var(--foreground)] hover:bg-[var(--surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             ← All listings

@@ -4,11 +4,16 @@ import { useEffect, useState, type FormEvent } from "react";
 import { BigButton } from "@/components/BigButton";
 import {
   readRememberedIdentity,
+  rememberAccountHasPin,
   rememberedEmailsMatch,
   saveRememberedIdentity,
 } from "@/lib/remembered-identity";
 
-export function PinSetupCard() {
+export function PinSetupCard({
+  userEmail = null,
+}: {
+  userEmail?: string | null;
+}) {
   const [hasPin, setHasPin] = useState<boolean | null>(null);
   const [profileEmail, setProfileEmail] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -30,13 +35,15 @@ export function PinSetupCard() {
             typeof json.email === "string" ? json.email : null;
           setHasPin(nextHasPin);
           setProfileEmail(email);
-          const identity = readRememberedIdentity();
-          if (
-            identity &&
-            email &&
-            rememberedEmailsMatch(identity.email, email)
-          ) {
-            saveRememberedIdentity(email, nextHasPin);
+          if (nextHasPin && email) {
+            rememberAccountHasPin(email);
+            const identity = readRememberedIdentity();
+            if (
+              identity &&
+              rememberedEmailsMatch(identity.email, email)
+            ) {
+              saveRememberedIdentity(email, true);
+            }
           }
         }
       } catch {
@@ -67,8 +74,9 @@ export function PinSetupCard() {
       setConfirmPin("");
       setMessage("PIN saved.");
       const identity = readRememberedIdentity();
-      const email = profileEmail || identity?.email;
-      if (identity && email && rememberedEmailsMatch(identity.email, email)) {
+      const email = profileEmail || userEmail || identity?.email;
+      if (email && email.includes("@")) {
+        rememberAccountHasPin(email);
         saveRememberedIdentity(email, true);
       }
     } catch (err) {

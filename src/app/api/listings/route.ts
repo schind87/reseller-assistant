@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/api-auth";
 import { getProfileById } from "@/lib/auth/otp";
+import {
+  NO_STORE_HEADERS,
+  revalidateListingViews,
+} from "@/lib/listing-cache";
 import { createListing, listListings } from "@/lib/supabase/queries";
 
 const createSchema = z.object({
@@ -14,7 +18,7 @@ export async function GET() {
 
   try {
     const listings = await listListings(auth.user.id);
-    return NextResponse.json({ listings });
+    return NextResponse.json({ listings }, { headers: NO_STORE_HEADERS });
   } catch (err) {
     console.error("list listings error:", err);
     return NextResponse.json(
@@ -47,7 +51,11 @@ export async function POST(request: Request) {
     }
 
     const listing = await createListing(parsed.data.platform, auth.user.id);
-    return NextResponse.json({ listing }, { status: 201 });
+    revalidateListingViews(listing.id);
+    return NextResponse.json(
+      { listing },
+      { status: 201, headers: NO_STORE_HEADERS }
+    );
   } catch (err) {
     console.error("create listing error:", err);
     return NextResponse.json(

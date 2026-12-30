@@ -3,6 +3,9 @@ import { ListingHub } from "@/components/ListingHub";
 import { isAdminEmail } from "@/lib/admin";
 import { getAuthUser } from "@/lib/api-auth";
 
+export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
+
 type PageProps = {
   params: Promise<{ id: string }>;
 };

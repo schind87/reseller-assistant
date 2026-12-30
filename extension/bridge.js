@@ -270,4 +270,14 @@
     { source: ACK_SOURCE, type: "bridge-ready" },
     window.location.origin
   );
+
+  const runtime = getRuntime();
+  if (runtime) {
+    void sendViaMessage(runtime, {
+      type: "rememberAppUrl",
+      appUrl: window.location.origin,
+    }).catch(() => {
+      // Older helpers ignore this; match still uses the default app URL.
+    });
+  }
 })();

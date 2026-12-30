@@ -93,7 +93,7 @@ const SHARED_PHOTO_STEPS: PhotoStepDef[] = [
     role: "id_tag",
     title: "Identification tags",
     instruction:
-      "Photo remaining tags — care, extra brand, or style numbers. These stay off the listing.",
+      "Photo remaining tags — care, extra brand, or style numbers.",
     optional: true,
     purpose: "identify",
     allowMultiple: true,

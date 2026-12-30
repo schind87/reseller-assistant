@@ -220,16 +220,24 @@ export function PhotoCoach({ listing, initialPhotos }: PhotoCoachProps) {
           <h1 className="font-[family-name:var(--font-brand)] text-3xl text-[var(--foreground)]">
             Photos complete
           </h1>
-          <p className="text-lg leading-relaxed text-[var(--muted)]">
-            These photos are already on the listing.
+          <p className="text-lg leading-relaxed text-[var(--foreground)]">
+            You can close this phone browser now, or keep going on the listing
+            draft on your computer.
           </p>
           <p className="text-base text-[var(--muted)]">
-            {photos.length} photo{photos.length === 1 ? "" : "s"} uploaded.
+            {photos.length} photo{photos.length === 1 ? "" : "s"} already on
+            the listing.
           </p>
-          <BigButton onClick={takeMorePhotos}>Take more photos</BigButton>
-          <BigButton variant="secondary" onClick={goBack}>
-            Back to last step
+          <BigButton variant="secondary" onClick={takeMorePhotos}>
+            Take more photos
           </BigButton>
+          <button
+            type="button"
+            className="text-base font-semibold text-[var(--accent)]"
+            onClick={goBack}
+          >
+            Back to last step
+          </button>
         </div>
       );
     }
@@ -278,7 +286,8 @@ export function PhotoCoach({ listing, initialPhotos }: PhotoCoachProps) {
             These photos stay off the listing
           </p>
           <p className="mt-1 text-base leading-relaxed">
-            Shoppers will not see them. Use them so tags can be read.
+            Shoppers will not see them. They are used so tags can be read by
+            AI to autofill listing information.
           </p>
         </div>
       ) : (

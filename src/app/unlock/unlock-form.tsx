@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useState, useSyncExternalStore, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+} from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BigButton } from "@/components/BigButton";
@@ -9,6 +15,7 @@ import {
   getRememberedIdentitySnapshot,
   parseRememberedIdentity,
   readRememberedIdentity,
+  rememberAccountHasPin,
   rememberedHasPinForEmail,
   saveRememberedIdentity,
   subscribeRememberedIdentity,
@@ -42,8 +49,32 @@ export function UnlockForm() {
   const knownPin = rememberedHasPinForEmail(remembered, email);
   const showPin = knownPin && !codeSent;
 
+  useEffect(() => {
+    const trimmed = email.trim();
+    if (!trimmed.includes("@") || codeSent) return;
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        try {
+          const res = await fetch("/api/auth/pin/available", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: trimmed }),
+          });
+          const json = (await res.json()) as { hasPin?: boolean };
+          if (json.hasPin) rememberAccountHasPin(trimmed);
+        } catch {
+          // Keep any local PIN hint if the lookup fails.
+        }
+      })();
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [email, codeSent]);
+
   const persistIdentity = useCallback(
     (nextEmail: string, remember: boolean, hasPin?: boolean) => {
+      if (hasPin) {
+        rememberAccountHasPin(nextEmail);
+      }
       if (!remember) {
         clearRememberedIdentity();
         return;
@@ -52,10 +83,7 @@ export function UnlockForm() {
       const nextHasPin =
         typeof hasPin === "boolean"
           ? hasPin
-          : Boolean(
-              existing &&
-                rememberedHasPinForEmail(existing, nextEmail)
-            );
+          : rememberedHasPinForEmail(existing, nextEmail);
       saveRememberedIdentity(nextEmail, nextHasPin);
     },
     []

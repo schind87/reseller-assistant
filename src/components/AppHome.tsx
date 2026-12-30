@@ -223,6 +223,7 @@ export function AppHome({
       setDeletedIds((prev) =>
         prev.includes(listingId) ? prev : [...prev, listingId]
       );
+      router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not delete listing");
     } finally {
@@ -313,7 +314,7 @@ export function AppHome({
           initialListings={initialMarketplaceListings}
         />
 
-        <PinSetupCard />
+        <PinSetupCard userEmail={userEmail} />
 
         <ExtensionInstallCard />
 

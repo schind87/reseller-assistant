@@ -51,6 +51,25 @@ var RA_DETAIL_FIELDS = [
 /** On-page listing helper width. Sell-page content is shifted left by this many pixels. */
 var RA_PAGE_SIDEBAR_WIDTH = 340;
 
+var RA_DEFAULT_APP_URL = "https://reseller.mvfeed.us";
+var RA_SESSION_COOKIE = "ra_session";
+
+function raCreateListingPath(platform) {
+  var store = platform === "poshmark" ? "poshmark" : "mercari";
+  return "/app/listings/new?platform=" + encodeURIComponent(store);
+}
+
+function raCreateListingUrl(appUrl, platform) {
+  var base = String(appUrl || RA_DEFAULT_APP_URL).replace(/\/+$/, "");
+  return base + raCreateListingPath(platform);
+}
+
+function raPlatformLabel(platform) {
+  if (platform === "poshmark") return "Poshmark";
+  if (platform === "mercari") return "Mercari";
+  return "listing";
+}
+
 /** chrome.tabs.query url filters — marketplace pages only, not every tab. */
 var RA_MARKETPLACE_TAB_URLS = [
   "https://*.mercari.com/*",
@@ -135,6 +154,18 @@ function raAutocompleteTip(fieldKey) {
 function raAutocompleteLabel(fieldKey) {
   if (fieldKey === "styleTags") return "Style tags";
   if (fieldKey === "brand") return "Brand";
+  if (fieldKey === "category") return "Category";
+  if (fieldKey === "subcategory") return "Subcategory";
+  if (fieldKey === "title") return "Title";
+  if (fieldKey === "description") return "Description";
+  if (fieldKey === "size") return "Size";
+  if (fieldKey === "color") return "Color";
+  if (fieldKey === "colorSecondary") return "Second color";
+  if (fieldKey === "condition") return "Condition";
+  if (fieldKey === "price") return "Price";
+  if (fieldKey === "originalPrice") return "Original price";
+  if (fieldKey === "packageWeight") return "Package weight";
+  if (fieldKey === "shippingPayer") return "Who pays shipping";
   return fieldKey;
 }
 

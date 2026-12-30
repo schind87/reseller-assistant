@@ -4,6 +4,10 @@ import { authorizeListingAccess } from "@/lib/listing-access";
 import { loadListingClosetState } from "@/lib/listing-closet";
 import { roundPoshmarkDollars } from "@/lib/poshmark-formats";
 import {
+  NO_STORE_HEADERS,
+  revalidateListingViews,
+} from "@/lib/listing-cache";
+import {
   deleteListing,
   getListingWithPhotos,
   withSignedPhotoUrls,
@@ -76,12 +80,15 @@ export async function GET(_request: Request, context: RouteContext) {
       ),
     ]);
 
-    return NextResponse.json({
-      listing: result.listing,
-      photos,
-      closetMatch: closet.closetMatch,
-      closetChecked: closet.closetChecked,
-    });
+    return NextResponse.json(
+      {
+        listing: result.listing,
+        photos,
+        closetMatch: closet.closetMatch,
+        closetChecked: closet.closetChecked,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err) {
     console.error("get listing error:", err);
     return NextResponse.json(
@@ -137,7 +144,8 @@ export async function PATCH(request: Request, context: RouteContext) {
       patch.status === "posted"
         ? await markPosted(id)
         : await updateListing(id, patch);
-    return NextResponse.json({ listing });
+    revalidateListingViews(id);
+    return NextResponse.json({ listing }, { headers: NO_STORE_HEADERS });
   } catch (err) {
     console.error("patch listing error:", err);
     return NextResponse.json(
@@ -154,7 +162,8 @@ export async function DELETE(_request: Request, context: RouteContext) {
 
   try {
     await deleteListing(id);
-    return NextResponse.json({ ok: true });
+    revalidateListingViews(id);
+    return NextResponse.json({ ok: true }, { headers: NO_STORE_HEADERS });
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Could not delete listing";

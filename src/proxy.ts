@@ -41,6 +41,7 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/api/auth/") ||
     pathname === "/api/join" ||
     pathname === "/api/extension/pair" ||
+    pathname === "/api/extension/match" ||
     pathname === "/api/extension/download" ||
     pathname.startsWith("/api/cron/");
 
@@ -111,7 +112,7 @@ export async function proxy(request: NextRequest) {
   }
 
   const unlockUrl = new URL("/unlock", request.url);
-  unlockUrl.searchParams.set("next", pathname);
+  unlockUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
   return NextResponse.redirect(unlockUrl);
 }
 

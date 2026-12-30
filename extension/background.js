@@ -1,8 +1,10 @@
 /* global RA_COACH_STEPS, RA_DETAIL_FIELDS, RA_MARKETPLACE_TAB_URLS,
+   RA_DEFAULT_APP_URL, RA_SESSION_COOKIE,
    raIsMarketplaceUrl, raPlatformFromUrl,
    raFieldValueFromListing, raListingPhotoMeta, raPreviewForStep,
    raIsAutocompleteField, raAutocompleteValues, raAutocompleteTip,
-   raAutocompleteLabel, raListingCacheForId, raIsListingEditUrl */
+   raAutocompleteLabel, raListingCacheForId, raIsListingEditUrl,
+   raCreateListingUrl, raPlatformLabel */
 
 importScripts("coach-shared.js");
 
@@ -27,6 +29,16 @@ function isAllowedAppUrl(appUrl) {
   } catch {
     return false;
   }
+}
+
+async function rememberAppOrigin(raw) {
+  const appUrl = String(raw || "").replace(/\/+$/, "");
+  if (!isAllowedAppUrl(appUrl)) return;
+  const stored = await chrome.storage.local.get(["appUrl", "token"]);
+  const existing = String(stored.appUrl || "").replace(/\/+$/, "");
+  if (stored.token && existing && existing !== appUrl) return;
+  if (existing === appUrl) return;
+  await chrome.storage.local.set({ appUrl });
 }
 
 async function savePairing(payload) {
@@ -106,6 +118,91 @@ async function getPairing() {
   };
 }
 
+async function getStoredAppUrl() {
+  const stored = await chrome.storage.local.get(["appUrl"]);
+  const appUrl = String(stored.appUrl || "").replace(/\/+$/, "");
+  if (appUrl && isAllowedAppUrl(appUrl)) return appUrl;
+  return RA_DEFAULT_APP_URL;
+}
+
+async function getAppSessionToken(appUrl) {
+  try {
+    const cookie = await chrome.cookies.get({
+      url: appUrl,
+      name: RA_SESSION_COOKIE,
+    });
+    return cookie?.value || null;
+  } catch (error) {
+    console.warn("Reseller Assistant: could not read sign-in cookie", error);
+    return null;
+  }
+}
+
+async function maybeAutoPairFromPage(page) {
+  const pageUrl = String(page?.pageUrl || page?.url || "");
+  if (!pageUrl || !raIsListingEditUrl(pageUrl)) {
+    return { signedIn: false, matched: false };
+  }
+  const platform =
+    raPlatformFromUrl(pageUrl) ||
+    (page?.platform === "poshmark" || page?.platform === "mercari"
+      ? page.platform
+      : null);
+  if (platform !== "poshmark" && platform !== "mercari") {
+    return { signedIn: false, matched: false };
+  }
+
+  const pairing = await getPairing();
+  const appUrl = pairing?.appUrl || (await getStoredAppUrl());
+  const session = await getAppSessionToken(appUrl);
+  const headers = {
+    Accept: "application/json",
+    "Content-Type": "application/json",
+  };
+  if (session) headers.Authorization = `Bearer ${session}`;
+
+  let json = {};
+  try {
+    const res = await fetch(`${appUrl}/api/extension/match`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        platform,
+        title: String(page?.pageTitle || page?.title || ""),
+        listingId: pairing?.listingId || "",
+      }),
+    });
+    json = await res.json().catch(() => ({}));
+  } catch (error) {
+    console.warn("Reseller Assistant: listing match failed", error);
+    return { signedIn: Boolean(session), matched: false, platform, appUrl };
+  }
+
+  const signedIn = Boolean(json.signedIn);
+  if (
+    signedIn &&
+    json.matched &&
+    json.token &&
+    json.listingId &&
+    json.listingId !== pairing?.listingId
+  ) {
+    await savePairing({
+      appUrl,
+      token: json.token,
+      listingId: json.listingId,
+      joinCode: json.joinCode,
+      openSidePanel: false,
+    });
+  }
+
+  return {
+    signedIn,
+    matched: Boolean(json.matched),
+    platform,
+    appUrl,
+  };
+}
+
 async function refreshListingCache() {
   const pairing = await getPairing();
   if (!pairing) return null;
@@ -135,16 +232,48 @@ async function refreshListingCache() {
 }
 
 async function buildCoachState(extra = {}) {
-  const pairing = await getPairing();
-  if (!pairing) {
+  const { forceUnpaired, ...rest } = extra;
+  const pagePlatform =
+    rest.platform === "poshmark" || rest.platform === "mercari"
+      ? rest.platform
+      : rest.pageUrl
+        ? raPlatformFromUrl(rest.pageUrl)
+        : null;
+  let pairing = await getPairing();
+  if (pairing && pagePlatform) {
+    let listingForPage = pairing.listing;
+    if (!listingForPage) {
+      try {
+        listingForPage = await refreshListingCache();
+      } catch {
+        listingForPage = null;
+      }
+    }
+    if (
+      listingForPage?.platform &&
+      listingForPage.platform !== pagePlatform
+    ) {
+      pairing = null;
+    }
+  }
+  if (!pairing || forceUnpaired) {
+    const appUrl = rest.appUrl || (await getStoredAppUrl());
+    const signedIn = Boolean(rest.signedIn);
+    const store = raPlatformLabel(pagePlatform);
     return {
+      ...rest,
       ok: true,
       paired: false,
+      signedIn,
+      platform: pagePlatform,
+      createListingUrl: raCreateListingUrl(appUrl, pagePlatform || "mercari"),
       steps: RA_COACH_STEPS,
       stepIndex: 0,
       message:
-        "Open your listing in Reseller Assistant to connect, then come back here.",
-      ...extra,
+        rest.message ||
+        (signedIn
+          ? `No open ${store} listing in Reseller Assistant. Start a new one there, then this helper can fill this form.`
+          : "Start a new listing in Reseller Assistant. After you sign in, you will land on that listing."),
     };
   }
 
@@ -165,7 +294,7 @@ async function buildCoachState(extra = {}) {
             ? error.message
             : "Could not load listing details.",
         error: true,
-        ...extra,
+        ...rest,
       };
     }
   }
@@ -177,8 +306,8 @@ async function buildCoachState(extra = {}) {
       stepIndex: pairing.stepIndex,
       listingTitle: "Listing",
       platform: null,
-      message: extra.message || "Loading this listing…",
-      ...extra,
+      message: rest.message || "Loading this listing…",
+      ...rest,
     };
   }
 
@@ -199,9 +328,9 @@ async function buildCoachState(extra = {}) {
     platform: listing.platform || null,
     preview: raPreviewForStep(listing, step.key),
     photoCount: raListingPhotoMeta(listing).length,
-    message: extra.message || null,
-    error: Boolean(extra.error),
-    ...extra,
+    message: rest.message || null,
+    error: Boolean(rest.error),
+    ...rest,
   };
 }
 
@@ -553,6 +682,22 @@ async function fillFieldsOnPage(listing, fieldKeys, preferredPlatform, preferred
     preferredPlatform || listing.platform || null;
   let filledPoshmarkCategory = false;
 
+  async function sendPage(message) {
+    try {
+      return await sendToMarketplaceTab(
+        message,
+        preferredPlatform,
+        preferredTabId
+      );
+    } catch (error) {
+      if (message.type === "fillProgress" || message.type === "restFillViewport") {
+        return null;
+      }
+      throw error;
+    }
+  }
+
+  const jobs = [];
   for (const key of fieldKeys) {
     if (platform === "poshmark" && (key === "category" || key === "subcategory")) {
       if (filledPoshmarkCategory) continue;
@@ -560,38 +705,38 @@ async function fillFieldsOnPage(listing, fieldKeys, preferredPlatform, preferred
       const department = raFieldValueFromListing(listing, "category");
       const subcategory = raFieldValueFromListing(listing, "subcategory");
       if (!department && !subcategory) continue;
-      const result = await sendToMarketplaceTab(
-        {
-          type: "fillField",
-          fieldKey: "category",
-          value: subcategory || department,
-          department,
-          subcategory,
-          title: raFieldValueFromListing(listing, "title"),
-        },
-        preferredPlatform,
-        preferredTabId
-      );
-      if (result?.ok && result.filled) filled += 1;
-      else missing.push("category");
+      jobs.push({
+        key: "category",
+        label: "Category",
+        run: () =>
+          sendPage({
+            type: "fillField",
+            fieldKey: "category",
+            value: subcategory || department,
+            department,
+            subcategory,
+            title: raFieldValueFromListing(listing, "title"),
+            scroll: false,
+          }),
+      });
       continue;
     }
 
     if (platform === "poshmark" && key === "styleTags") {
       const tags = raAutocompleteValues(listing, "styleTags");
       if (!tags.length) continue;
-      const result = await sendToMarketplaceTab(
-        {
-          type: "fillField",
-          fieldKey: "styleTags",
-          value: tags.join(", "),
-          values: tags,
-        },
-        preferredPlatform,
-        preferredTabId
-      );
-      if (result?.ok && result.filled) filled += 1;
-      else missing.push("styleTags");
+      jobs.push({
+        key: "styleTags",
+        label: raAutocompleteLabel("styleTags"),
+        run: () =>
+          sendPage({
+            type: "fillField",
+            fieldKey: "styleTags",
+            value: tags.join(", "),
+            values: tags,
+            scroll: false,
+          }),
+      });
       continue;
     }
 
@@ -601,30 +746,67 @@ async function fillFieldsOnPage(listing, fieldKeys, preferredPlatform, preferred
     if (raIsAutocompleteField(platform, key)) {
       const values = raAutocompleteValues(listing, key);
       if (!values.length) continue;
-      const result = await sendToMarketplaceTab(
-        {
-          type: "showAutocompleteHelper",
-          fieldKey: key,
-          values,
-          label: raAutocompleteLabel(key),
-          tip: raAutocompleteTip(key),
-        },
-        preferredPlatform,
-        preferredTabId
-      );
-      if (result?.ok && result.shown) assisted.push(key);
-      else missing.push(key);
+      jobs.push({
+        key,
+        label: raAutocompleteLabel(key),
+        kind: "autocomplete",
+        run: () =>
+          sendPage({
+            type: "showAutocompleteHelper",
+            fieldKey: key,
+            values,
+            label: raAutocompleteLabel(key),
+            tip: raAutocompleteTip(key),
+          }),
+      });
       continue;
     }
 
-    const result = await sendToMarketplaceTab(
-      { type: "fillField", fieldKey: key, value },
-      preferredPlatform,
-      preferredTabId
-    );
-    if (result?.ok && result.filled) filled += 1;
-    else missing.push(key);
+    jobs.push({
+      key,
+      label: raAutocompleteLabel(key) || key,
+      run: () =>
+        sendPage({ type: "fillField", fieldKey: key, value, scroll: false }),
+    });
   }
+
+  if (!jobs.length) {
+    return { filled, missing, assisted };
+  }
+
+  try {
+    await sendPage({
+      type: "fillProgress",
+      active: true,
+      current: 0,
+      total: Math.max(jobs.length, 1),
+      label: "Starting…",
+    });
+
+    for (let i = 0; i < jobs.length; i += 1) {
+      const job = jobs[i];
+      await sendPage({
+        type: "fillProgress",
+        active: true,
+        current: i + 1,
+        total: jobs.length,
+        label: job.label,
+      });
+      const result = await job.run();
+      if (job.kind === "autocomplete") {
+        if (result?.ok && result.shown) assisted.push(job.key);
+        else missing.push(job.key);
+      } else if (result?.ok && result.filled) {
+        filled += 1;
+      } else {
+        missing.push(job.key);
+      }
+    }
+  } finally {
+    await sendPage({ type: "fillProgress", active: false });
+    await sendPage({ type: "restFillViewport" });
+  }
+
   return { filled, missing, assisted };
 }
 
@@ -974,8 +1156,24 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return;
   }
 
+  if (message.type === "rememberAppUrl") {
+    void rememberAppOrigin(message.appUrl)
+      .then(() => sendResponse({ ok: true }))
+      .catch(() => sendResponse({ ok: false }));
+    return true;
+  }
+
   if (message.type === "coachGetState") {
-    void buildCoachState()
+    void (async () => {
+      const match = await maybeAutoPairFromPage(message);
+      return buildCoachState({
+        pageUrl: message.pageUrl,
+        platform: match.platform || message.platform,
+        signedIn: match.signedIn,
+        appUrl: match.appUrl,
+        forceUnpaired: !match.matched,
+      });
+    })()
       .then((state) => sendResponse(state))
       .catch((error) =>
         sendResponse({
@@ -984,6 +1182,39 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           error: true,
           message:
             error instanceof Error ? error.message : "Could not load coach.",
+        })
+      );
+    return true;
+  }
+
+  if (message.type === "openCreateListing") {
+    void (async () => {
+      const platform =
+        message.platform === "poshmark" || message.platform === "mercari"
+          ? message.platform
+          : raPlatformFromUrl(message.pageUrl) || "poshmark";
+      const pairing = await getPairing();
+      const appUrl = pairing?.appUrl || (await getStoredAppUrl());
+      const url = raCreateListingUrl(appUrl, platform);
+      await chrome.tabs.create({ url });
+      return buildCoachState({
+        pageUrl: message.pageUrl,
+        platform,
+        signedIn: message.signedIn,
+        appUrl,
+        message: "Opened Reseller Assistant. Come back here after the listing is ready.",
+      });
+    })()
+      .then((state) => sendResponse(state))
+      .catch((error) =>
+        sendResponse({
+          ok: false,
+          paired: false,
+          error: true,
+          message:
+            error instanceof Error
+              ? error.message
+              : "Could not open Reseller Assistant.",
         })
       );
     return true;
@@ -1128,7 +1359,14 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   void (async () => {
     try {
       await ensureContentScript(tabId);
-      const state = await buildCoachState();
+      const match = await maybeAutoPairFromPage({ pageUrl: tab.url });
+      const state = await buildCoachState({
+        pageUrl: tab.url,
+        platform: match.platform,
+        signedIn: match.signedIn,
+        appUrl: match.appUrl,
+        forceUnpaired: !match.matched,
+      });
       await chrome.tabs.sendMessage(tabId, {
         type: "coachStateUpdated",
         state,
