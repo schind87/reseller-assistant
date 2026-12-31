@@ -68,6 +68,26 @@ a {
   text-decoration: none;
 }
 
+.quick-start-shot-img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 22rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.quick-start-shot-compact .quick-start-shot-img {
+  max-width: 16rem;
+  max-height: 18rem;
+}
+
+.quick-start-shot-tall .quick-start-shot-img {
+  max-height: 26rem;
+}
+
 @media print {
   @page {
     size: letter;
@@ -134,5 +154,27 @@ a {
 
   .quick-start-step {
     break-inside: avoid;
+  }
+
+  .quick-start-shot {
+    margin-top: 0.3rem;
+  }
+
+  .quick-start-shot-img {
+    width: auto !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 2.35in;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .quick-start-shot-compact .quick-start-shot-img {
+    max-width: 2.45in !important;
+    max-height: 2.55in;
+  }
+
+  .quick-start-shot-tall .quick-start-shot-img {
+    max-height: 3.45in;
   }
 }

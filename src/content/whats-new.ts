@@ -24,7 +24,7 @@ export const WHATS_NEW: WhatsNewItem[] = [
     date: "2026-12-31",
     title: "Printable Quick Start for listing a piece",
     body:
-      "Open Quick Start from Profile or sign-in for the steps to sign in, create a listing, take photos, post, and confirm Posted. Print it if you want two pages beside you.",
+      "Open Quick Start from Profile or sign-in for the steps to sign in, create a listing, take photos, post, and confirm Posted. Each step has a screenshot. Print it if you want two or three pages beside you.",
   },
   {
     id: "listing-page-delete",

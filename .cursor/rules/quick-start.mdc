@@ -1,6 +1,6 @@
 ---
 description: Update the printable Quick Start when seller how-to steps change.
-globs: src/app/**/*.tsx,src/components/**/*.tsx,src/content/quick-start.ts,src/lib/platforms.ts,src/lib/listing-job.ts,extension/**/*.js,extension/**/*.html
+globs: src/app/**/*.tsx,src/components/**/*.tsx,src/content/quick-start.ts,src/lib/platforms.ts,src/lib/listing-job.ts,public/quick-start/**,extension/**/*.js,extension/**/*.html
 alwaysApply: false
 ---
 
@@ -9,9 +9,12 @@ alwaysApply: false
 If this change alters a seller how-to step (sign-in, create listing, Phone
 Companion photos, Chrome helper fill/post, Check listings / Posted, listing
 delete) or the labels on those controls, update `src/content/quick-start.ts`
-in the **same commit**. Follow `.agents/skills/quick-start/SKILL.md`.
+and the matching screenshot in `public/quick-start/` in the **same commit**.
+Follow `.agents/skills/quick-start/SKILL.md`.
 
-- One public page: `/quick-start`. Keep print to two letter-size pages.
+- One public page: `/quick-start`. Keep print to two or three letter-size pages.
+- Screenshots stay readable on screen and in print: not tiny thumbnails, and
+  not full-page dumps.
 - Link `/new-features` for the latest-changes intro. Do not duplicate that page.
 - Skip tests-only, telemetry, generated `extension-live/` / `.next/`, and
   admin-only screens.

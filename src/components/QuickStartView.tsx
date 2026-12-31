@@ -18,6 +18,26 @@ export function QuickStartView({ steps }: { steps: QuickStartStep[] }) {
               ))}
             </ul>
           ) : null}
+          <figure
+            className={[
+              "quick-start-shot mt-3",
+              step.screenshot.compact ? "quick-start-shot-compact" : "",
+              step.screenshot.tall ? "quick-start-shot-tall" : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={step.screenshot.src}
+              alt={step.screenshot.alt}
+              width={step.screenshot.width}
+              height={step.screenshot.height}
+              loading={index === 0 ? "eager" : "lazy"}
+              decoding="async"
+              className="quick-start-shot-img"
+            />
+          </figure>
         </li>
       ))}
     </ol>

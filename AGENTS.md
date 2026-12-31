@@ -40,9 +40,10 @@ checks this; see that skill for Cursor CLI / automation setup.
 When a seller-facing step changes (sign-in, create listing, Phone Companion,
 Chrome helper fill/post, Check listings / Posted, listing delete), load
 `.agents/skills/quick-start/SKILL.md` and update `src/content/quick-start.ts`
-in the same commit. One public printable page: `/quick-start`. Keep it to two
-letter-size pages. Link `/new-features` for the latest-changes intro; do not
-duplicate that page.
+and the matching screenshot in `public/quick-start/` in the same commit. One
+public printable page: `/quick-start`. Keep it to two or three letter-size
+pages. Link `/new-features` for the latest-changes intro; do not duplicate
+that page.
 
 ## Cursor Cloud specific instructions
 
