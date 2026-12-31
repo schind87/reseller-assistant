@@ -1578,14 +1578,6 @@ export function ListingHub({ listingId, isAdmin = false }: ListingHubProps) {
                 })}
               </ul>
             </div>
-            <button
-              type="button"
-              disabled={deletingListing || saving || processing}
-              onClick={() => void deleteThisListing()}
-              className="text-left text-base font-semibold text-[var(--danger)] disabled:opacity-50"
-            >
-              {deletingListing ? "Deleting…" : "Delete this listing"}
-            </button>
           </div>
         </details>
       ) : null}
@@ -1893,6 +1885,20 @@ export function ListingHub({ listingId, isAdmin = false }: ListingHubProps) {
               <p className="text-base text-[var(--muted)]">Loading fields…</p>
             )}
           </section>
+
+          <div className="border-t border-[var(--border)] pt-6">
+            <button
+              type="button"
+              disabled={deletingListing || saving || processing}
+              aria-label={`Delete ${
+                title.trim() || `${PLATFORM_LABELS[platform]} draft`
+              }`}
+              onClick={() => void deleteThisListing()}
+              className="touch-target text-left text-base font-semibold text-[var(--danger)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {deletingListing ? "Deleting…" : "Delete this listing"}
+            </button>
+          </div>
         </div>
 
         <aside className="order-first sticky top-[var(--admin-bar-height)] z-10 flex flex-col gap-3 bg-[var(--background)] py-1 lg:order-none">

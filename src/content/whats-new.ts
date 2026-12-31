@@ -20,6 +20,13 @@ export type WhatsNewItem = {
  */
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "listing-page-delete",
+    date: "2026-12-31",
+    title: "Delete a listing from the listing page",
+    body:
+      "On a listing, Delete this listing asks you to confirm, then removes the listing and its photos. You can still delete from All listings.",
+  },
+  {
     id: "new-features-intro",
     date: "2026-12-31",
     title: "New features page for the latest changes",
