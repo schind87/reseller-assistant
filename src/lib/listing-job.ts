@@ -17,10 +17,7 @@ export function listingJobStep(input: {
   closetChecked?: boolean;
 }): ListingJobStep {
   if (input.closetMatch) return "posted";
-  if (input.status === "posted") {
-    if (input.closetChecked) return "mark_posted";
-    return "posted";
-  }
+  if (input.status === "posted") return "posted";
   if (input.status === "posting") return "mark_posted";
   if (!input.hasListingPhoto) return "add_photos";
   if (!input.title?.trim()) return "finish_with_ai";
@@ -68,25 +65,44 @@ export function listingJobActionLabel(
   }
 }
 
+/** After Check listings, titled drafts with no closet card get this muted label. */
+export const LISTING_NO_CLOSET_MATCH_LABEL = "No match";
+
+export function listingShowsNoClosetMatch(input: {
+  titled: boolean;
+  closetChecked: boolean;
+  closetMatch: boolean;
+}): boolean {
+  return input.titled && input.closetChecked && !input.closetMatch;
+}
+
 export function listingListSubtitle(
   platform: Platform,
   step: ListingJobStep,
-  titled: boolean
+  titled: boolean,
+  noClosetMatch = false
 ): string {
   const state = listingJobStepLabel(step);
-  if (!titled) return state;
-  return `${PLATFORM_LABELS[platform]} · ${state}`;
+  const parts = titled ? [PLATFORM_LABELS[platform], state] : [state];
+  if (noClosetMatch) parts.push(LISTING_NO_CLOSET_MATCH_LABEL);
+  return parts.join(" · ");
 }
 
 /** Home Posted section already names the job; closet status replaces a second Posted label. */
 export function listingPostedHomeSubtitle(
   platform: Platform,
   titled: boolean,
-  closetLabel?: string | null
+  closetLabel?: string | null,
+  noClosetMatch = false
 ): string | null {
   const store = PLATFORM_LABELS[platform];
   if (closetLabel) {
     return titled ? `${store} · ${closetLabel}` : closetLabel;
+  }
+  if (noClosetMatch) {
+    return titled
+      ? `${store} · ${LISTING_NO_CLOSET_MATCH_LABEL}`
+      : LISTING_NO_CLOSET_MATCH_LABEL;
   }
   return titled ? store : null;
 }
@@ -102,6 +118,9 @@ export function listingPostedBanner(input: {
     return `${input.closetStatusLabel} on ${store}.`;
   }
   if (input.job === "posted") {
+    if (input.closetChecked) {
+      return `${LISTING_NO_CLOSET_MATCH_LABEL} on ${store}.`;
+    }
     return `Marked as posted on ${store}.`;
   }
   if (input.job === "mark_posted" && input.closetChecked) {

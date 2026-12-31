@@ -20,6 +20,13 @@ export type WhatsNewItem = {
  */
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "all-listings-match-status",
+    date: "2026-12-31",
+    title: "All listings shows Active and No match",
+    body:
+      "After Check listings, a Posted clothing listing shows its closet status, such as Active. A titled listing that is not on that closet stays Ready to post and shows No match.",
+  },
+  {
     id: "quick-start-guide",
     date: "2026-12-31",
     title: "Printable Quick Start for listing a piece",

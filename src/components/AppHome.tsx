@@ -12,6 +12,7 @@ import {
   listingJobStep,
   listingListSubtitle,
   listingPostedHomeSubtitle,
+  listingShowsNoClosetMatch,
 } from "@/lib/listing-job";
 import {
   checkedPlatformsFromAccounts,
@@ -416,19 +417,27 @@ export function AppHome({
           <div className="flex flex-col gap-8">
             {inProgressListings.length > 0 ? (
               <ul className="flex flex-col gap-3">
-                {inProgressListings.map((listing) => (
-                  <HomeListingRow
-                    key={listing.id}
-                    listing={listing}
-                    deleting={deletingId === listing.id}
-                    subtitle={listingListSubtitle(
-                      listing.platform,
-                      listingJob(listing),
-                      Boolean(listing.title?.trim())
-                    )}
-                    onDelete={(id, label) => void deleteListing(id, label)}
-                  />
-                ))}
+                {inProgressListings.map((listing) => {
+                  const titled = Boolean(listing.title?.trim());
+                  return (
+                    <HomeListingRow
+                      key={listing.id}
+                      listing={listing}
+                      deleting={deletingId === listing.id}
+                      subtitle={listingListSubtitle(
+                        listing.platform,
+                        listingJob(listing),
+                        titled,
+                        listingShowsNoClosetMatch({
+                          titled,
+                          closetChecked: checkedPlatforms.has(listing.platform),
+                          closetMatch: closetMatches.has(listing.id),
+                        })
+                      )}
+                      onDelete={(id, label) => void deleteListing(id, label)}
+                    />
+                  );
+                })}
               </ul>
             ) : null}
             {postedListings.length > 0 ? (
@@ -439,6 +448,7 @@ export function AppHome({
                 <ul className="flex flex-col gap-3">
                   {postedListings.map((listing) => {
                     const match = closetMatches.get(listing.id);
+                    const titled = Boolean(listing.title?.trim());
                     return (
                       <HomeListingRow
                         key={listing.id}
@@ -446,8 +456,15 @@ export function AppHome({
                         deleting={deletingId === listing.id}
                         subtitle={listingPostedHomeSubtitle(
                           listing.platform,
-                          Boolean(listing.title?.trim()),
-                          match ? closetStatusLabel(match.status) : null
+                          titled,
+                          match ? closetStatusLabel(match.status) : null,
+                          listingShowsNoClosetMatch({
+                            titled,
+                            closetChecked: checkedPlatforms.has(
+                              listing.platform
+                            ),
+                            closetMatch: Boolean(match),
+                          })
                         )}
                         onDelete={(id, label) => void deleteListing(id, label)}
                       />

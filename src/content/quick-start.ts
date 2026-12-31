@@ -103,7 +103,7 @@ export const QUICK_START_STEPS: QuickStartStep[] = [
   },
   {
     title: "Confirm Posted",
-    body: "On Profile, under Linked closets, link your closet, then tap Check listings. Matching titles show as Posted on All listings.",
+    body: "On Profile, under Linked closets, link your closet, then tap Check listings. Matching titles show as Posted on All listings, with the closet status such as Active. A titled listing that is not on the closet stays Ready to post and shows No match.",
     bullets: [
       "Mark as posted is only if you have not checked that store yet.",
     ],
