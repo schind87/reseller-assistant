@@ -320,6 +320,12 @@ export function AppHome({
 
         <p className="flex flex-wrap gap-x-4 gap-y-2">
           <Link
+            href="/quick-start"
+            className="text-base font-semibold text-[var(--accent)] hover:underline"
+          >
+            Quick Start
+          </Link>
+          <Link
             href="/new-features"
             className="text-base font-semibold text-[var(--accent)] hover:underline"
           >

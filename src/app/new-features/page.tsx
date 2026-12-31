@@ -60,6 +60,12 @@ export default async function NewFeaturesPage() {
 
       <p className="flex flex-wrap gap-x-4 gap-y-2 text-base text-[var(--muted)]">
         <Link
+          href="/quick-start"
+          className="font-semibold text-[var(--accent)] hover:underline"
+        >
+          Quick Start
+        </Link>
+        <Link
           href="/whats-new"
           className="font-semibold text-[var(--accent)] hover:underline"
         >

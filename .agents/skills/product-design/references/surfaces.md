@@ -26,6 +26,7 @@ Load this file whenever UI work has a target screen, overlay, or flow. Then load
 | Admin AI Photo Lab | [AiBgDebugConsole](../../../../src/components/AiBgDebugConsole.tsx) | [surfaces-admin.md](surfaces-admin.md) |
 | Admin users | [AdminUsersConsole](../../../../src/components/AdminUsersConsole.tsx) | [surfaces-admin.md](surfaces-admin.md), [surfaces-lists.md](surfaces-lists.md) |
 | Admin bar | [AdminBar](../../../../src/components/AdminBar.tsx) | [surfaces-admin.md](surfaces-admin.md), [surfaces-navigation.md](surfaces-navigation.md) |
+| Quick Start | [quick-start/page.tsx](../../../../src/app/quick-start/page.tsx) | Public printable how-to. Keep steps in `src/content/quick-start.ts`. Latest-changes intro stays on `/new-features`. |
 | New features | [new-features/page.tsx](../../../../src/app/new-features/page.tsx) | Public intro; same shell as What’s new. History stays on `/whats-new`. |
 | What’s new | [whats-new/page.tsx](../../../../src/app/whats-new/page.tsx) | [surfaces-whats-new.md](surfaces-whats-new.md), [surfaces-dialogs.md](surfaces-dialogs.md) |
 

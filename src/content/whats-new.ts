@@ -20,6 +20,13 @@ export type WhatsNewItem = {
  */
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "quick-start-guide",
+    date: "2026-12-31",
+    title: "Printable Quick Start for listing a piece",
+    body:
+      "Open Quick Start from Profile or sign-in for the steps to sign in, create a listing, take photos, post, and confirm Posted. Print it if you want two pages beside you.",
+  },
+  {
     id: "listing-page-delete",
     date: "2026-12-31",
     title: "Delete a listing from the listing page",

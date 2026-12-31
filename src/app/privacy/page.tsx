@@ -124,6 +124,9 @@ export default function PrivacyPage() {
         <Link href="/unlock" className="text-[var(--accent)] hover:underline">
           Sign in
         </Link>
+        <Link href="/quick-start" className="text-[var(--accent)] hover:underline">
+          Quick Start
+        </Link>
         <Link href="/new-features" className="text-[var(--accent)] hover:underline">
           New features
         </Link>

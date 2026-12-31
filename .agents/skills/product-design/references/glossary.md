@@ -76,12 +76,13 @@ Closet cache states (Check listings): Active, Reserved, Sold, Not for sale, On c
 | Write description with AI / Rewrite description with AI | Hub description control |
 | Create new listing | Home primary |
 | Sign out | Profile |
+| Quick Start | Public printable `/quick-start` — how to list a piece |
 | New features | Public `/new-features` — short intro to the latest seller-facing changes |
 | What’s new | Public `/whats-new` (website + Chrome helper) |
 
 ## Actions (established)
 
-Create new listing; Sign in; Sign in with PIN; Send me an email code; Email me a code instead; Send again; Save seller profile; Save my PIN; Set PIN / Change PIN; Fill listing fields with AI; Write description with AI / Rewrite description with AI; Open {Mercari\|Poshmark}; Open closet; Find my {Mercari\|Poshmark} closet; Link {Mercari\|Poshmark} closet; Check listings; Unlink; Mark as posted; Clean background; Delete; Close; Done; Copy / Copied; Retry QR join; Retry pairing; Take {role} photo; Add photos on this computer instead.
+Create new listing; Sign in; Sign in with PIN; Send me an email code; Email me a code instead; Send again; Save seller profile; Save my PIN; Set PIN / Change PIN; Fill listing fields with AI; Write description with AI / Rewrite description with AI; Open {Mercari\|Poshmark}; Open closet; Find my {Mercari\|Poshmark} closet; Link {Mercari\|Poshmark} closet; Check listings; Unlink; Mark as posted; Clean background; Delete; Delete this listing; Close; Done; Copy / Copied; Retry QR join; Retry pairing; Take {role} photo; Add photos on this computer instead; Print Quick Start.
 
 ## Photo aspect (shopper-facing)
 

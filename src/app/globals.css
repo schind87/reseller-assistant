@@ -67,3 +67,72 @@ a {
   color: inherit;
   text-decoration: none;
 }
+
+@media print {
+  @page {
+    size: letter;
+    margin: 0.5in;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .no-print,
+  nav[aria-label="Admin"] {
+    display: none !important;
+  }
+
+  html,
+  body {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+  }
+
+  .quick-start-page {
+    width: 100%;
+    max-width: 100%;
+    gap: 0.55rem;
+    padding: 0;
+  }
+
+  .quick-start-page,
+  .quick-start-page * {
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+
+  .quick-start-page h1 {
+    font-size: 1.5rem;
+    margin-top: 0.15rem;
+  }
+
+  .quick-start-page header p {
+    margin-top: 0.25rem;
+  }
+
+  .quick-start-steps {
+    gap: 0.45rem;
+  }
+
+  .quick-start-step h2 {
+    font-size: 1.05rem;
+  }
+
+  .quick-start-step p,
+  .quick-start-step li,
+  .quick-start-page header .text-lg,
+  .quick-start-page header .text-base {
+    font-size: 0.8rem;
+    line-height: 1.3;
+  }
+
+  .quick-start-step ul {
+    margin-top: 0.2rem;
+  }
+
+  .quick-start-step {
+    break-inside: avoid;
+  }
+}

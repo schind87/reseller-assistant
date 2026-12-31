@@ -35,6 +35,15 @@ helper, load `.agents/skills/whats-new/SKILL.md` and add the note in the same
 commit. One page: `/whats-new`. GitHub Action `.github/workflows/whats-new.yml`
 checks this; see that skill for Cursor CLI / automation setup.
 
+## Quick Start guide
+
+When a seller-facing step changes (sign-in, create listing, Phone Companion,
+Chrome helper fill/post, Check listings / Posted, listing delete), load
+`.agents/skills/quick-start/SKILL.md` and update `src/content/quick-start.ts`
+in the same commit. One public printable page: `/quick-start`. Keep it to two
+letter-size pages. Link `/new-features` for the latest-changes intro; do not
+duplicate that page.
+
 ## Cursor Cloud specific instructions
 
 Reseller Assistant is a single Next.js 16 app (App Router, Turbopack) backed by
