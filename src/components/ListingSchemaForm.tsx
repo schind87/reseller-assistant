@@ -16,6 +16,11 @@ import {
 } from "@/lib/marketplace-categories";
 import type { StructuredFields } from "@/lib/types";
 import { roundPoshmarkDollars } from "@/lib/poshmark-formats";
+import {
+  listingDescriptionMax,
+  listingDescriptionOverLimit,
+  listingDescriptionOverLimitMessage,
+} from "@/lib/platforms";
 import { AiGlyph } from "@/components/AiPhotoBackgroundPicker";
 import { BigButton } from "@/components/BigButton";
 
@@ -158,22 +163,30 @@ export function ListingSchemaForm({
   }
 
   function renderDescriptionField(field: ListingFieldDef) {
+    const maxLength = field.maxLength ?? listingDescriptionMax(schema.platform);
+    const overLimit = listingDescriptionOverLimit(schema.platform, description);
     return (
       <Field
         key={field.id}
-        label={`${field.label}${field.required ? "" : " (optional)"} (${description.length}/${field.maxLength ?? 5000})`}
+        label={`${field.label}${field.required ? "" : " (optional)"} (${description.length}/${maxLength})`}
         hint={field.hint}
         className="sm:col-span-2"
       >
         <textarea
           value={description}
-          maxLength={field.maxLength}
+          maxLength={overLimit ? undefined : maxLength}
           onChange={(e) => onDescriptionChange(e.target.value)}
           rows={20}
           placeholder={field.placeholder}
           disabled={fieldsDisabled || rewritingDescription}
+          aria-invalid={overLimit || undefined}
           className={`${controlClass} min-h-0 py-2 leading-snug`}
         />
+        {overLimit ? (
+          <p className="text-sm text-red-800" role="alert">
+            {listingDescriptionOverLimitMessage(schema.platform)}
+          </p>
+        ) : null}
       </Field>
     );
   }

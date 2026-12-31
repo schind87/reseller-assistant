@@ -4,6 +4,10 @@ import { authorizeListingAccess } from "@/lib/listing-access";
 import { loadListingClosetState } from "@/lib/listing-closet";
 import { roundPoshmarkDollars } from "@/lib/poshmark-formats";
 import {
+  listingDescriptionOverLimit,
+  listingDescriptionOverLimitMessage,
+} from "@/lib/platforms";
+import {
   NO_STORE_HEADERS,
   revalidateListingViews,
 } from "@/lib/listing-cache";
@@ -126,6 +130,15 @@ export async function PATCH(request: Request, context: RouteContext) {
     }
 
     const patch = { ...parsed.data };
+    if (
+      patch.description != null &&
+      listingDescriptionOverLimit(access.listing.platform, patch.description)
+    ) {
+      return NextResponse.json(
+        { error: listingDescriptionOverLimitMessage(access.listing.platform) },
+        { status: 400 }
+      );
+    }
     if (access.listing.platform === "poshmark") {
       if (patch.price !== undefined) {
         patch.price = roundPoshmarkDollars(patch.price);

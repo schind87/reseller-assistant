@@ -7,6 +7,11 @@ import {
   composeSellerContext,
   defaultListingPreferences,
 } from "@/lib/seller-preferences";
+import {
+  clampListingDescription,
+  listingDescriptionOverLimit,
+  listingDescriptionOverLimitMessage,
+} from "@/lib/platforms";
 import { updateListing } from "@/lib/supabase/queries";
 import {
   emptyStructuredFields,
@@ -74,16 +79,29 @@ export async function POST(request: Request, context: RouteContext) {
       previousFields,
       sellerContext: composeSellerContext(prefs),
     });
+    const platform = listing.platform as Platform;
+    // Keep an over-limit seller draft if AI could not rewrite it.
+    const description =
+      result.degraded &&
+      listingDescriptionOverLimit(platform, result.description)
+        ? (result.description ?? "")
+        : clampListingDescription(platform, result.description);
 
     if (parsed.data.save !== false) {
+      if (listingDescriptionOverLimit(platform, description)) {
+        return NextResponse.json(
+          { error: listingDescriptionOverLimitMessage(platform) },
+          { status: 400 }
+        );
+      }
       await updateListing(id, {
-        description: result.description,
+        description,
         status: "ready",
       });
     }
 
     return NextResponse.json({
-      description: result.description,
+      description,
       degraded: result.degraded,
       message: result.message ?? null,
     });

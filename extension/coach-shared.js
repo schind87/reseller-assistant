@@ -232,6 +232,15 @@ function raWholeDollarString(value) {
   return String(Math.round(n));
 }
 
+var RA_DESCRIPTION_MAX = { mercari: 1000, poshmark: 1500 };
+
+function raClampDescription(platform, value) {
+  var text = value == null ? "" : String(value);
+  var max = RA_DESCRIPTION_MAX[platform];
+  if (!max || text.length <= max) return text;
+  return text.slice(0, max);
+}
+
 function raFieldValueFromListing(listing, fieldKey) {
   if (!listing) return "";
   var structured = listing.structured_fields || listing.structuredFields || {};
@@ -240,7 +249,7 @@ function raFieldValueFromListing(listing, fieldKey) {
   var originalRaw = structured.originalPrice;
   var map = {
     title: listing.title || listing.name,
-    description: listing.description,
+    description: raClampDescription(platform, listing.description),
     brand: listing.brand || structured.brand,
     category: structured.category,
     subcategory: structured.subcategory,

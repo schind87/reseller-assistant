@@ -136,10 +136,37 @@ export const FIELD_LIMITS: Record<Platform, FieldLimits> = {
   },
   poshmark: {
     titleMax: 80,
-    descriptionMax: 5000,
+    // Poshmark bulk-upload help: Description 1500 Character Limit Max.
+    descriptionMax: 1500,
     maxPhotos: 16,
   },
 };
+
+export function listingDescriptionMax(platform: Platform): number {
+  return FIELD_LIMITS[platform].descriptionMax;
+}
+
+/** Cut a description to the store’s max. Used when filling or posting. */
+export function clampListingDescription(
+  platform: Platform,
+  value: string | null | undefined
+): string {
+  const text = value ?? "";
+  const max = listingDescriptionMax(platform);
+  return text.length <= max ? text : text.slice(0, max);
+}
+
+export function listingDescriptionOverLimit(
+  platform: Platform,
+  value: string | null | undefined
+): boolean {
+  return (value ?? "").length > listingDescriptionMax(platform);
+}
+
+export function listingDescriptionOverLimitMessage(platform: Platform): string {
+  const max = listingDescriptionMax(platform);
+  return `${PLATFORM_LABELS[platform]} descriptions can be ${max} characters. Shorten this description to save.`;
+}
 
 export const PLATFORM_LABELS: Record<Platform, string> = {
   mercari: "Mercari",

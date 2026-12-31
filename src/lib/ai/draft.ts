@@ -360,7 +360,8 @@ export async function rewriteListingDescription(params: {
     // replacing it with a template — only fall back when there is nothing to keep.
     if (trimmedCurrent) {
       return {
-        description: trimmedCurrent.slice(0, limits.descriptionMax),
+        // Keep the seller’s draft, including over-limit text they still need to edit.
+        description: trimmedCurrent,
         degraded: true as const,
         message: hasAiProvider()
           ? "Couldn’t update with AI — left your draft unchanged."

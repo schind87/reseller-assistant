@@ -3,7 +3,10 @@
 import { useEffect, type FormEvent, type ReactNode } from "react";
 import { ListingSchemaForm } from "@/components/ListingSchemaForm";
 import type { PlatformListingSchema } from "@/lib/listing-schemas";
-import { PLATFORM_LABELS } from "@/lib/platforms";
+import {
+  listingDescriptionOverLimit,
+  PLATFORM_LABELS,
+} from "@/lib/platforms";
 import type { Platform, StructuredFields } from "@/lib/types";
 
 type ListingTweakDialogProps = {
@@ -119,7 +122,12 @@ export function ListingTweakDialog({
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                   <button
                     type="submit"
-                    disabled={saving || rewritingDescription || fieldsDisabled}
+                    disabled={
+                      saving ||
+                      rewritingDescription ||
+                      fieldsDisabled ||
+                      listingDescriptionOverLimit(platform, description)
+                    }
                     className="touch-target rounded-xl bg-[var(--accent)] px-5 text-base font-semibold text-white disabled:opacity-60"
                   >
                     {saving

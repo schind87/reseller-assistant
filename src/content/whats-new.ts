@@ -20,6 +20,14 @@ export type WhatsNewItem = {
  */
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "poshmark-description-1500",
+    date: "2026-12-31",
+    title: "Poshmark descriptions stay within 1500 characters",
+    helper: true,
+    body:
+      "Poshmark listing descriptions now show a 1500-character limit. Write description with AI stays within that limit. If an older draft is longer, shorten it before you save. The Chrome helper fills at most 1500 characters on Poshmark.",
+  },
+  {
     id: "all-listings-match-status",
     date: "2026-12-31",
     title: "All listings shows Active and No match",

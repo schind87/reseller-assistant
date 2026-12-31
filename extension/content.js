@@ -549,7 +549,16 @@ function formatFillValue(fieldKey, value) {
       return String(Math.round(numeric));
     }
   }
-  return String(value);
+  const text = String(value);
+  if (fieldKey === "description") {
+    const max = isPoshmarkHost()
+      ? 1500
+      : /mercari/i.test(location.hostname)
+        ? 1000
+        : 0;
+    if (max > 0 && text.length > max) return text.slice(0, max);
+  }
+  return text;
 }
 
 function fillTypeaheadInput(el, value) {

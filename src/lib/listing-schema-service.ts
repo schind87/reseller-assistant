@@ -4,6 +4,7 @@ import {
   type ListingFieldDef,
   type PlatformListingSchema,
 } from "@/lib/listing-schemas";
+import { listingDescriptionMax } from "@/lib/platforms";
 import { getMarketplaceCategoryOptions } from "@/lib/marketplace-categories";
 import { POSHMARK_STYLE_TAGS } from "@/lib/poshmark-style-tags";
 import {
@@ -66,6 +67,12 @@ function enrichMarketplaceCategoryFields(
         ...field,
         input: "tags" as const,
         options: [...POSHMARK_STYLE_TAGS],
+      };
+    }
+    if (field.source === "description" || field.id === "description") {
+      return {
+        ...field,
+        maxLength: listingDescriptionMax(schema.platform),
       };
     }
     return field;
@@ -210,13 +217,20 @@ export function mergeDiscoveredSchema(params: {
     if (!seen.has(id)) ordered.push(field);
   }
 
+  const descriptionMax = listingDescriptionMax(params.platform);
+  const fields = ordered.map((field) =>
+    field.source === "description" || field.id === "description"
+      ? { ...field, maxLength: descriptionMax }
+      : field
+  );
+
   return {
     platform: params.platform,
     version: seed.version + 1,
     sellPageUrl: params.sellPageUrl || seed.sellPageUrl,
     source: "extension",
     syncedAt: new Date().toISOString(),
-    fields: ordered,
+    fields,
   };
 }
 

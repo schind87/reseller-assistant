@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { authorizeExtensionAccess } from "@/lib/extension-auth";
 import { getListingWithPhotos } from "@/lib/supabase/queries";
-import { isPostingPhotoRole } from "@/lib/types";
+import { clampListingDescription } from "@/lib/platforms";
+import { isPostingPhotoRole, type Platform } from "@/lib/types";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -35,7 +36,10 @@ export async function GET(request: Request, context: RouteContext) {
       status: listing.status,
       joinCode: listing.join_code,
       title: listing.title,
-      description: listing.description,
+      description: clampListingDescription(
+        listing.platform as Platform,
+        listing.description
+      ),
       price: listing.price,
       structuredFields: listing.structured_fields,
       identifiedAttrs: listing.identified_attrs,

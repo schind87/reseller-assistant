@@ -34,6 +34,8 @@ import {
   PLATFORM_LABELS,
   PLATFORM_PHOTO_ASPECT,
   SELL_PAGE_URLS,
+  listingDescriptionOverLimit,
+  listingDescriptionOverLimitMessage,
   photoRoleLabel,
   type PhotoAspectGuide,
 } from "@/lib/platforms";
@@ -870,6 +872,17 @@ export function ListingHub({ listingId, isAdmin = false }: ListingHubProps) {
   async function saveDraft(e?: FormEvent): Promise<boolean> {
     e?.preventDefault();
     if (!data) return false;
+    if (
+      listingDescriptionOverLimit(
+        data.listing.platform as Platform,
+        description
+      )
+    ) {
+      setError(
+        listingDescriptionOverLimitMessage(data.listing.platform as Platform)
+      );
+      return false;
+    }
     setSaving(true);
     setError(null);
     try {
@@ -1846,7 +1859,8 @@ export function ListingHub({ listingId, isAdmin = false }: ListingHubProps) {
                         saving ||
                         processing ||
                         rewritingDescription ||
-                        !draftDirty
+                        !draftDirty ||
+                        listingDescriptionOverLimit(platform, description)
                       }
                     >
                       {saving ? "Saving…" : "Save changes"}
