@@ -318,7 +318,13 @@ export function AppHome({
 
         <ExtensionInstallCard />
 
-        <p>
+        <p className="flex flex-wrap gap-x-4 gap-y-2">
+          <Link
+            href="/new-features"
+            className="text-base font-semibold text-[var(--accent)] hover:underline"
+          >
+            New features
+          </Link>
           <Link
             href="/whats-new"
             className="text-base font-semibold text-[var(--accent)] hover:underline"

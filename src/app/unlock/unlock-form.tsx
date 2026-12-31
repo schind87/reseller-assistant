@@ -345,6 +345,13 @@ export function UnlockForm() {
           Privacy
         </Link>
         {" · "}
+        <Link
+          href="/new-features"
+          className="text-[var(--accent)] hover:underline"
+        >
+          New features
+        </Link>
+        {" · "}
         <Link href="/whats-new" className="text-[var(--accent)] hover:underline">
           What’s new
         </Link>

@@ -76,6 +76,7 @@ Closet cache states (Check listings): Active, Reserved, Sold, Not for sale, On c
 | Write description with AI / Rewrite description with AI | Hub description control |
 | Create new listing | Home primary |
 | Sign out | Profile |
+| New features | Public `/new-features` — short intro to the latest seller-facing changes |
 | What’s new | Public `/whats-new` (website + Chrome helper) |
 
 ## Actions (established)

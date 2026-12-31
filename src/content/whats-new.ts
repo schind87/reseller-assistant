@@ -20,6 +20,13 @@ export type WhatsNewItem = {
  */
 export const WHATS_NEW: WhatsNewItem[] = [
   {
+    id: "new-features-intro",
+    date: "2026-12-31",
+    title: "New features page for the latest changes",
+    body:
+      "Open New features from Profile or sign-in for a short intro to the latest changes, starting with December 30. What’s new still has the full history.",
+  },
+  {
     id: "poshmark-fill-overlay-progress",
     date: "2026-12-30",
     title: "Poshmark fill is easier to follow",

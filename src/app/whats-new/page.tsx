@@ -64,7 +64,13 @@ export default async function WhatsNewPage() {
         </p>
       )}
 
-      <p className="text-base text-[var(--muted)]">
+      <p className="flex flex-wrap gap-x-4 gap-y-2 text-base text-[var(--muted)]">
+        <Link
+          href="/new-features"
+          className="font-semibold text-[var(--accent)] hover:underline"
+        >
+          New features
+        </Link>
         <Link
           href="/privacy"
           className="font-semibold text-[var(--accent)] hover:underline"

@@ -81,7 +81,7 @@ Stable Vercel production aliases (`reseller-assistant.vercel.app` and the projec
 
 ## Chrome extension
 
-See [`extension/README.md`](extension/README.md). Sellers install from the Chrome Web Store when that listing is live. Privacy policy: `/privacy`. What’s new (website + helper): `/whats-new`.
+See [`extension/README.md`](extension/README.md). Sellers install from the Chrome Web Store when that listing is live. Privacy policy: `/privacy`. New features intro: `/new-features`. What’s new (website + helper): `/whats-new`.
 
 **Release:** a push to `main` deploys the app on Vercel. If the helper source changed, GitHub Actions packs `dist/reseller-assistant-chrome.zip`, attaches it to a GitHub Release (`chrome-helper-v*`) for Load unpacked while review is pending, and, when the Chrome Web Store secrets are set, uploads that zip and submits it for Google review. Google still has to approve the listing (and the first listing is created once in the [developer console](https://chrome.google.com/webstore/devconsole)). Secret names and the one-time OAuth setup are in [`extension/STORE.md`](extension/STORE.md).
 
